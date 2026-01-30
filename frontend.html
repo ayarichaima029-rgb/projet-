@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Capteur</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, rgb(0, 128, 102), darkslategray);
+      color: white;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+    }
+
+    .left-panel, .right-panel {
+      flex: 1;
+      padding: 20px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+    }
+
+    h2 {
+      color: beige;
+      text-align: center;
+    }
+
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .input-section input {
+      border: none;
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-size: 16px;
+      width: 200px;
+      color: black;
+      background-color: white;
+    }
+
+    .input-section button {
+      padding: 10px 30px;
+      border-radius: 30px;
+      border: none;
+      background-color: rgb(252, 255, 171);
+      color: rgb(19, 70, 37);
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .input-section button:hover {
+      background-color: chocolate;
+    }
+
+    .data-display {
+      margin-top: 20px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse white;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid rgb(234, 255, 202);
+      padding: 8px;
+      text-align: center;
+    }
+
+    canvas {
+      margin-top: 20px;
+      background-color: white;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="left-panel">
+
+    <canvas id="tempChart" width="400" height="200"></canvas>
+    <canvas id="humChart" width="400" height="200"></canvas>
+  </div>
+
+  <div class="right-panel">
+    <h2>Capteur Smart</h2>
+    <div class="input-section">
+      <input type="number" id="tempInput" placeholder="Température (°C)">
+      <input type="number" id="humInput" placeholder="Humidité (%)">
+      <button onclick="collectData()">ON</button>
+    </div>
+    <div class="data-display">
+      <p>Date : <span id="dateDisplay">--/--/----</span></p>
+      <p>Heure : <span id="timeDisplay">--:--:--</span></p>
+      <p>Température : <span id="lastTemp">--</span> °C</p>
+      <p>Humidité : <span id="lastHum">--</span> %</p>
+    </div>
+
+    <h2>Données enregistrées</h2>
+
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Heure</th>
+          <th>Température (°C)</th>
+          <th>Humidité (%)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+  </div>
+
+<script>
+  const dateDisplay = document.getElementById('dateDisplay');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const lastTemp = document.getElementById('lastTemp');
+  const lastHum = document.getElementById('lastHum');
+  const tableBody = document.querySelector('#dataTable tbody');
+
+  const tempChartCtx = document.getElementById('tempChart').getContext('2d');
+  const humChartCtx = document.getElementById('humChart').getContext('2d');
+
+  const tempData = [];
+  const humData = [];
+  const labels = [];
+
+  const tempChart = new Chart(tempChartCtx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Température (°C)',
+        data: tempData,
+        borderColor: 'orange',
+        backgroundColor: 'transparent',
+        tension: 0.3
+      }]
+    }
+  });
+
+  const humChart = new Chart(humChartCtx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Humidité (%)',
+        data: humData,
+        borderColor: 'skyblue',
+        backgroundColor: 'transparent',
+        tension: 0.3
+      }]
+    }
+  });
+
+  function collectData() {
+    const temp = parseFloat(document.getElementById('tempInput').value);
+    const hum = parseFloat(document.getElementById('humInput').value);
+    if (isNaN(temp) || isNaN(hum)) {
+      alert("Entrez des valeurs valides !");
+      return;
+    }
+
+    const now = new Date();
+    const date = now.toLocaleDateString();
+    const time = now.toLocaleTimeString();
+
+    dateDisplay.textContent = date;
+    timeDisplay.textContent = time;
+    lastTemp.textContent = temp;
+    lastHum.textContent = hum;
+
+    const newRow = `
+      <tr>
+        <td>${date}</td>
+        <td>${time}</td>
+        <td>${temp}</td>
+        <td>${hum}</td>
+      </tr>`;
+    tableBody.insertAdjacentHTML('afterbegin', newRow);
+
+    if (labels.length > 20) {
+      labels.shift();
+      tempData.shift();
+      humData.shift();
+    }
+
+    labels.push(time);
+    tempData.push(temp + Math.random() * 2 - 1);
+    humData.push(hum + Math.random() * 3 - 1.5);
+
+    tempChart.update();
+    humChart.update();
+  }
+</script>
+
+</body>
+</html>
